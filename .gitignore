@@ -1,0 +1,460 @@
+# ==============================================================================
+# CGRA Project .gitignore - Cadence Flow
+# ==============================================================================
+
+# ==============================================================================
+# Cadence Xcelium Simulation
+# ==============================================================================
+02_log/
+03_sim/
+xcelium.d/
+INCA_libs/
+*.shm/
+waves.shm/
+xrun.*
+*.history
+*.diag
+*.key
+*.sv.bak
+.simvision/
+worklib/
+worklib.lib++/
+cds.lib
+hdl.var
+ncelab.args
+ncvlog.args
+
+# ==============================================================================
+# Cadence Genus Synthesis
+# ==============================================================================
+04_syn/
+fv/
+*.db
+*_syn.v
+*_mapped.v
+*.sdc
+genus.*
+*.genus_init.tcl
+rc_model.bin
+genus_invs_des/
+genus_invs_rpt/
+genus_output/
+
+# ==============================================================================
+# Cadence Conformal LEC
+# ==============================================================================
+05_lec/
+*.lec
+lec_*.txt
+*.dofile
+conformal.*
+
+# ==============================================================================
+# Cadence License & Tool Logs (SENSITIVE - Never commit)
+# ==============================================================================
+*.lic
+*.license
+license.dat
+license.lic
+CDS.log*
+*.cdslck
+*.cdsinit
+.cdsenv
+cds_ade*
+cds_ff*
+*.cdslock
+.cdsinit
+setup.csh
+setup.sh
+
+# ==============================================================================
+# Cadence Spectre/AMS
+# ==============================================================================
+*.fsdb
+*.ahdlSimDB/
+*.psf/
+*.raw/
+artist_log
+
+# ==============================================================================
+# Cadence Innovus/Encounter PnR
+# ==============================================================================
+innovus.*
+*.enc.*
+*.lef
+*.def
+timingReports/
+*.spef
+*.gds
+*.oas
+
+# ==============================================================================
+# Synopsys Tools (if used)
+# ==============================================================================
+*.syn
+*.svf
+*.mr
+formality_svf/
+*.ddc
+csrc/
+simv*
+DVEfiles/
+ucli.key
+*.vpd
+
+# ==============================================================================
+# Mentor/Siemens Tools (if used)
+# ==============================================================================
+modelsim.ini
+transcript
+*.wlf
+work/
+questa_lib/
+
+# ==============================================================================
+# Log Files (may contain sensitive info)
+# ==============================================================================
+*.log
+*.rpt
+*.err
+*.out
+nohup.out
+
+# ==============================================================================
+# Verilator (if used)
+# ==============================================================================
+obj_dir/
+*.vcd
+Vtb_top
+verilated*.d
+
+# ==============================================================================
+# Credentials & Secrets (CRITICAL - Never commit)
+# ==============================================================================
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+known_hosts
+*.password
+*.secret
+*.token
+.env
+.env.*
+secrets/
+credentials/
+config.private.*
+*.credentials
+
+# Cloud & Service Credentials
+.aws/
+.boto
+.gcp/
+.azure/
+*.json.bak
+service-account*.json
+
+# Package Manager Auth Tokens
+.npmrc
+.pypirc
+.gem/credentials
+.yarnrc
+
+# Container & Orchestration Secrets
+.docker/
+.dockercfg
+kubeconfig
+*.kubeconfig
+
+# Terraform State (contains secrets in plaintext)
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# GPG & Signing Keys
+secring.*
+*.gpg
+*.asc
+
+# Java Keystores
+*.keystore
+*.jks
+*.p12
+
+# Web Server Auth
+.htpasswd
+.htaccess
+
+# ==============================================================================
+# Network & SSH Config (SENSITIVE)
+# ==============================================================================
+.ssh/
+.netrc
+.rhosts
+hosts
+*.rdp
+authorized_keys
+.git-credentials
+
+# ==============================================================================
+# Shell History (can contain passwords/tokens typed on CLI)
+# ==============================================================================
+.*_history
+.bash_history
+.zsh_history
+.python_history
+.mysql_history
+.psql_history
+.node_repl_history
+
+# ==============================================================================
+# Database & Cache
+# ==============================================================================
+*.db
+*.sqlite
+*.sqlite3
+*.cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ==============================================================================
+# IDE & Editor
+# ==============================================================================
+.vscode/
+.idea/
+*.code-workspace
+*.sublime-*
+.project
+.settings/
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+\#*\#
+.#*
+
+# ==============================================================================
+# OS Generated
+# ==============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+.nfs*
+core
+core.*
+
+# ==============================================================================
+# Archive Files
+# ==============================================================================
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.rar
+*.7z
+*.bz2
+
+# ==============================================================================
+# Binary & Object Files
+# ==============================================================================
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+# ==============================================================================
+# Temporary & Backup
+# ==============================================================================
+tmp/
+temp/
+*.tmp
+*.temp
+backup/
+*.backup
+
+# ==============================================================================
+# Cadence Coverage Databases
+# ==============================================================================
+cov_work/
+coverage/
+*.cov
+*.ucdb
+*.ucd
+*.ucm
+*.vdb
+
+# ==============================================================================
+# Additional Cadence Tool Files
+# ==============================================================================
+.cadence/
+*.session
+*.session.bak
+*.tcl.history
+ncverilog.log
+irun.log
+xrun.log
+*.err.log
+xcelium.args
+*.cmdfile
+
+# ==============================================================================
+# Waveform Databases (Large & Generated)
+# ==============================================================================
+*.trn
+*.dsn
+*.wdb
+*.ghw
+
+# ==============================================================================
+# FPGA Bitstreams & Vendor IP (large binaries / proprietary)
+# ==============================================================================
+*.bit
+*.bin
+*.mcs
+*.hdf
+*.xsa
+*.bif
+*.elf
+*.xclbin
+*.ltx
+
+# ==============================================================================
+# Project Specific
+# ==============================================================================
+.claude/
+
+# INT16 weight blob is small (50 KB) and needed for demo_lpr_cgra build
+!07_sw/lprnet_eval/golden_weights_int16.bin
+# SPM-layout FC weights (92 KB) needed for demo_lpr_cgra_v2 build
+!07_sw/lprnet_eval/golden_weights_spm.bin
+CGRA_opencores/
+# Ensure empty output directories are tracked
+!03_sim/.gitkeep
+!04_syn/.gitkeep
+!05_lec/.gitkeep
+!bitstreams/.gitkeep
+
+# Vivado / FPGA artifacts
+bitstreams/*.hwh
+bitstreams/*.ltx
+07_sw/build/
+07_sw/baremetal/cgra_test.elf
+02_log/uart.log
+02_log/program.log
+02_log/run_elf.log
+02_log/hw_server*.log
+
+# Internal documentation/notes (if any)
+notes/
+TODO.md
+NOTES.md
+
+# Generated synthesis reports
+*.timing.rpt
+*.area.rpt
+*.power.rpt
+
+# ==============================================================================
+# 07_sw Generated Artifacts
+# ==============================================================================
+07_sw/golden_dump/
+07_sw/golden_weights.bin
+
+# ==============================================================================
+# C ALPR (scripts/License_Plate_Recognition_Cpp/c_alpr)
+# ==============================================================================
+scripts/License_Plate_Recognition_Cpp/c_alpr/build/
+scripts/License_Plate_Recognition_Cpp/c_alpr/build_linux/
+scripts/License_Plate_Recognition_Cpp/c_alpr/.claude/
+# ONNX model files are large binaries — store via LFS or external storage
+scripts/License_Plate_Recognition_Cpp/c_alpr/models/*.onnx
+# FUSE temp files (SSHFS artifacts)
+.fuse_hidden*
+
+# ==============================================================================
+# Board / Hardware Dev Scripts (contain IPs, key paths — not for version control)
+# ==============================================================================
+tmp_fix_key.sh
+board_cam.sh
+board_info.sh
+
+# ==============================================================================
+# LPRNet Evaluation (Python venvs, ONNX binaries, large datasets)
+# ==============================================================================
+07_sw/lprnet_eval/.venv/
+07_sw/lprnet_eval/*.onnx
+07_sw/lprnet_eval/datasets/
+07_sw/lprnet_eval/debug_extracted.png
+
+# Generated bare-metal test image binary (14 MB, regenerate with gen_test_images.py)
+07_sw/baremetal/demo_lpr_test_images.bin
+
+# ==============================================================================
+# FPGA Bitstreams (generated, large binaries)
+# ==============================================================================
+bitstreams/
+
+# ==============================================================================
+# LaTeX build artifacts
+# ==============================================================================
+06_doc/*.aux
+06_doc/*.fdb_latexmk
+06_doc/*.fls
+06_doc/*.lot
+06_doc/*.synctex.gz
+06_doc/*.toc
+06_doc/*.log
+06_doc/*.out
+06_doc/*.bbl
+06_doc/*.blg
+
+# ==============================================================================
+# Bare-metal ELF binaries (regenerated from source)
+# ==============================================================================
+07_sw/baremetal/*.elf
+07_sw/cnn_eval/data/
+
+# ==============================================================================
+# Large local-state directories (board deploy staging, SD-card snapshots,
+# Copilot handover, reference design data — kept on disk, not in VCS)
+# ==============================================================================
+.handover/
+pynq_deploy/
+sd_backup/
+wildfire_ref/
+
+# ==============================================================================
+# Linux userspace build output
+# ==============================================================================
+07_sw/linux/build/
+07_sw/linux/petalinux_installation_log
+
+# ==============================================================================
+# LaTeX intermediates inside any 06_doc subdirectory
+# (depth-1 rules above only catch 06_doc/*.aux; these extend to chapter dirs)
+# ==============================================================================
+06_doc/**/*.aux
+06_doc/**/*.fdb_latexmk
+06_doc/**/*.fls
+06_doc/**/*.lot
+06_doc/**/*.synctex.gz
+06_doc/**/*.toc
+06_doc/**/*.log
+06_doc/**/*.out
+06_doc/**/*.bbl
+06_doc/**/*.blg
