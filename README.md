@@ -39,7 +39,7 @@ on Cadence Xcelium 20.09 on 2026-05-18.
 | BRAM utilization | 31.4% |
 | DSP utilization | 75.0% |
 | Total power | 2.46 W (2.29 W dynamic + 0.17 W static) |
-| Simulation tests | 9,148 PASS / 0 FAIL / 0 violations |
+| Simulation tests | 9,152 PASS / 0 FAIL / 0 violations (includes v2 16-PE upgrade) |
 | Bare-metal regression | 96 checks PASS across 25 groups |
 | ISA opcodes | 21 implemented |
 
@@ -70,9 +70,11 @@ and **CGRA4ML** (UCLA, 2024).
 | PE pipeline | 1–2 stages | 3 stages (`decode → _r → _r2`) for higher Fmax |
 | MAC width | 32-bit accumulator | **40-bit saturating** — overflow-safe across long FC reductions |
 | Mesh topology | Unicast nearest-neighbour | **Multicast** — single-cycle broadcast via 4-bit `route_mask` |
-| Memory hierarchy | One global SPM | Per-PE 1024-word SPM **plus** 4-bank double-buffered tile memory |
-| ISA | 8–12 ops | **21 ops** including hardware LIF + RELU + MAX |
+| Memory hierarchy | One global SPM | Per-PE 1024-word SPM **dual-port (v2)** plus 4-bank double-buffered tile memory |
+| SPM ports | Single read port | **Dual-port (v2)** — Port A activation + Port B weight via `SRC_SPM2` |
+| ISA | 8–12 ops | **21 ops + SRC_SPM2 (v2)** including hardware LIF + RELU + MAX |
 | Loop hardware | Single counter | **Two-level nested L1+L2** with zero-overhead branching |
+| Parallel MAC | SIMD-broadcast | **True 16-PE parallel (v2)** — each PE computes independent dot product |
 
 ## Hardware
 
@@ -105,6 +107,30 @@ and **CGRA4ML** (UCLA, 2024).
 - Double-buffered tile memory (4 banks × 4096 × 32 bits) for zero-stall
   layer reconfiguration
 - Scatter-gather AXI4 DMA with descriptor-chain weight movement
+- **v2 upgrade — all-16-PE parallel MAC** (`SRC_SPM2` opcode + dual-port
+  SPM + DMA broadcast prefix `0x5`): every PE computes an independent
+  dot product against a per-PE weight, ending the SIMD-with-relay
+  limitation of v1 FC layer (which used only 4/16 PEs)
+
+### v2 Architecture Upgrade — True 16-PE CGRA
+
+v1 FC layer only used 4 PEs (col=0) for compute, with the remaining 12 PEs
+acting as pure east-relay. v2 unlocks all 16 PEs as independent compute
+elements:
+
+| Change | File | Mechanism |
+|---|---|---|
+| SPM dual-port | [`cgra_pe.sv:190–193`](00_src/cgra_pe.sv#L190) | Port B (`spm_rdata2`) reads independently from Port A; both share the same `spm_mem` BRAM (Vivado infers RAMB36 TDP) |
+| `SRC_SPM2 = 4'd7` operand | [`cgra_pe.sv:241`](00_src/cgra_pe.sv#L241) | New `src1_sel` value routes Port B to operand1 mux |
+| `spm_addr2` formula | [`cgra_pe.sv:642–645`](00_src/cgra_pe.sv#L642) | `spm_addr2 = immediate + spm_iter_cnt + context_pc` — weight base via instruction immediate |
+| DMA prefix `0x5xxxxxxx` | [`cgra_dma_engine.sv:472`](00_src/cgra_dma_engine.sv#L472), [`cgra_top.sv:307`](00_src/cgra_top.sv#L307) | SPM-broadcast write: single DMA fills the same word in all 16 PE SPMs simultaneously |
+| FC v2 kernel | [`07_sw/baremetal/cgra_kernels_cnn_v2.h`](07_sw/baremetal/cgra_kernels_cnn_v2.h) | 16-neuron-per-run FC (4× speedup over v1) with NOP drain step + 4-column readout |
+
+**FC1 v2 (400→64)**: 4 groups × 16 PEs vs v1's 16 groups × 4 PEs — same
+DMA budget, 4× fewer CU runs. The drain CU step between MAC and readout
+flushes the PE pipeline residual cleanly, restoring 13-slot MAC commit
+({2..14}) that would otherwise lose 2 slots to global_stall pulses from
+the 4-row result-FIFO push pressure.
 
 ### Configuration paths
 
@@ -277,6 +303,8 @@ either side propagate live.
 # Build the bare-metal MNIST HDMI demo
 cd 07_sw/baremetal
 make BOARD=PYNQ_BASE mnist_hdmi
+# Or build the v2 16-PE comparison demo (v1 vs v2 timing + accuracy):
+make BOARD=PYNQ_BASE mnist_cgra_v2
 cd ../..
 
 # Program FPGA + load ELF + start execution via XSDB
@@ -399,10 +427,19 @@ slots is the documented workaround.
 
 Two independent regressions are run against every bitstream.
 
-**Pre-silicon (Cadence Xcelium)**: 9,148 tests across 11 suites covering
+**Pre-silicon (Cadence Xcelium)**: 9,152 tests across 12 suites covering
 APB and AXI4 protocol, 1D and 2D DMA, scatter-gather DMA, the full
-21-opcode ISA, 40-bit MAC saturation, hardware loops, and end-to-end
-CNN inference. All passing; zero failures, zero protocol violations.
+21-opcode ISA + SRC_SPM2 (v2), 40-bit MAC saturation, hardware loops,
+end-to-end CNN inference, and the v2 16-PE parallel-MAC integration
+suite (V2U_01a/01b/02/03). All passing; zero failures, zero protocol
+violations.
+
+**v2 upgrade suite (Suite V2U)** — verifies the 16-PE dual-port SPM
+architecture:
+- `V2U_01a`: `SRC_SPM2` operand mux reads Port B (`spm_rdata2`), expected `0x3FFC` ✓
+- `V2U_01b`: `spm_addr2 = imm + spm_iter_cnt + context_pc` (immediate offset applies), expected `9000` ✓
+- `V2U_02`: DMA prefix `0x5xxxxxxx` broadcasts single word to all 16 PE SPMs (256 hierarchical-peek matches) ✓
+- `V2U_03`: 16-PE parallel MAC with 4-column east-chain readout — each PE_i computes independent dot product = `(PE_id+1) × 104` ✓
 
 **Silicon (bare-metal on PYNQ-Z2)**: 96 checks across 25 test groups
 running directly on the Cortex-A9 against the live FPGA. Results
@@ -416,6 +453,9 @@ streamed over UART0; full pass on the current bitstream.
 - [`06_doc/demo_audit.md`](06_doc/demo_audit.md) — Feature × demo silicon-confirmation matrix
 - [`06_doc/petalinux_hdmi_backup.md`](06_doc/petalinux_hdmi_backup.md) — PetaLinux + HDMI fallback flow
 - [`07_sw/baremetal/MNIST_HDMI_DEMO.md`](07_sw/baremetal/MNIST_HDMI_DEMO.md) — Headline demo walkthrough
+- [`06_doc/fc_layer_workflow_detailed.md`](06_doc/fc_layer_workflow_detailed.md) — Complete v1 FC data-flow trace with Mermaid diagrams
+- [`06_doc/cgra_spatial_dataflow_design.md`](06_doc/cgra_spatial_dataflow_design.md) — Spatial DFG mapping (Conv3×3 all-16-PE design)
+- [`06_doc/v2_verification_plan.md`](06_doc/v2_verification_plan.md) — 3-layer verification strategy for v2 RTL changes
 
 ## License
 
